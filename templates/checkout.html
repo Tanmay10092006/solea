@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Checkout — SOLEA{% endblock %}
+{% block content %}
+<section class="checkout-page">
+  <div class="container">
+    <div class="page-title-row">
+      <p class="section-label">Almost There</p>
+      <h1 class="page-title">Checkout</h1>
+    </div>
+    <div class="checkout-layout">
+      <div class="checkout-form-col">
+        <h2 class="checkout-section-title">Delivery Details</h2>
+        <form method="POST" id="checkout-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label>Full Name</label>
+              <input type="text" name="name" required placeholder="Your name" value="{{ session.get('user_name', '') }}"/>
+            </div>
+            <div class="form-field">
+              <label>Phone</label>
+              <input type="tel" name="phone" required placeholder="+91 XXXXX XXXXX"/>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Street Address</label>
+            <input type="text" name="address" required placeholder="House no, Street, Area"/>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>City</label>
+              <input type="text" name="city" required placeholder="Mumbai"/>
+            </div>
+            <div class="form-field">
+              <label>State</label>
+              <input type="text" name="state" required placeholder="Maharashtra"/>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>PIN Code</label>
+            <input type="text" name="pincode" required placeholder="400001" maxlength="6"/>
+          </div>
+          <h2 class="checkout-section-title" style="margin-top:2rem">Payment</h2>
+          <div class="payment-options">
+            <label class="payment-option selected">
+              <input type="radio" name="payment" value="cod" checked/>
+              <span class="payment-option__icon">💵</span>
+              <span>Cash on Delivery</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="card"/>
+              <span class="payment-option__icon">💳</span>
+              <span>Card / UPI (Razorpay)</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn--black btn--full" style="margin-top:2rem">Place Order</button>
+        </form>
+      </div>
+      <div class="checkout-summary-col">
+        <h2 class="checkout-section-title">Your Order</h2>
+        {% for key, item in cart.items() %}
+        <div class="checkout-item">
+          <img src="{{ item.image }}" alt="{{ item.name }}"/>
+          <div>
+            <p class="checkout-item__name">{{ item.name }}</p>
+            <p class="checkout-item__meta">Size {{ item.size }} · Qty {{ item.quantity }}</p>
+          </div>
+          <p class="checkout-item__price">₹{{ "{:,.0f}".format(item.price * item.quantity) }}</p>
+        </div>
+        {% endfor %}
+        <div class="checkout-total-row">
+          <span>Subtotal</span><span>₹{{ "{:,.0f}".format(total) }}</span>
+        </div>
+        <div class="checkout-total-row">
+          <span>Shipping</span><span>{% if total >= 5000 %}Free{% else %}₹299{% endif %}</span>
+        </div>
+        <div class="checkout-total-row checkout-total-row--grand">
+          <span>Total</span><span>₹{{ "{:,.0f}".format(total + (0 if total >= 5000 else 299)) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

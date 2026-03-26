@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Admin — SOLEA{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="container">
+    <div class="admin-header">
+      <div>
+        <p class="section-label">Dashboard</p>
+        <h1 class="page-title">Admin Panel</h1>
+      </div>
+      <a href="{{ url_for('admin_add_product') }}" class="btn btn--black">+ Add Product</a>
+    </div>
+
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <p class="admin-stat__num">{{ products|length }}</p>
+        <p class="admin-stat__label">Products</p>
+      </div>
+      <div class="admin-stat">
+        <p class="admin-stat__num">{{ orders|length }}</p>
+        <p class="admin-stat__label">Recent Orders</p>
+      </div>
+      <div class="admin-stat">
+        <p class="admin-stat__num">{{ users_count }}</p>
+        <p class="admin-stat__label">Users</p>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}{% if messages %}
+      {% for m in messages %}<p class="auth-error" style="margin-bottom:1rem">{{ m }}</p>{% endfor %}
+    {% endif %}{% endwith %}
+
+    <h2 class="admin-section-title">Products</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Featured</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td><img src="{{ p.image_url }}" style="width:50px;height:50px;object-fit:cover;border-radius:4px"/></td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.category }}</td>
+            <td>₹{{ "{:,.0f}".format(p.price) }}</td>
+            <td>{{ p.stock }}</td>
+            <td>{% if p.featured %}✓{% else %}—{% endif %}</td>
+            <td>
+              <a href="{{ url_for('admin_edit_product', pid=p.id) }}" class="admin-action-btn">Edit</a>
+              <form method="POST" action="{{ url_for('admin_delete_product', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this product?')">
+                <button type="submit" class="admin-action-btn admin-action-btn--del">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="admin-section-title" style="margin-top:3rem">Recent Orders</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>#</th><th>User ID</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.user_id }}</td>
+            <td>₹{{ "{:,.0f}".format(o.total) }}</td>
+            <td><span class="status-badge">{{ o.status }}</span></td>
+            <td>{{ o.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

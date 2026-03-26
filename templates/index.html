@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}SOLEA — Luxury Footwear{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero__bg">
+    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600&q=80" alt="Hero" class="hero__img"/>
+    <div class="hero__overlay"></div>
+  </div>
+  <div class="hero__content">
+    <p class="hero__eyebrow reveal">New Collection — 2024</p>
+    <h1 class="hero__title reveal">The Art<br/><em>of Motion</em></h1>
+    <p class="hero__sub reveal">Precision engineered. Beautifully minimal.<br/>For those who never compromise.</p>
+    <div class="hero__ctas reveal">
+      <a href="{{ url_for('products') }}" class="btn btn--white">Explore Collection</a>
+      <a href="{{ url_for('products') }}?category=Lifestyle" class="btn btn--outline-white">Lifestyle Edit</a>
+    </div>
+  </div>
+  <div class="hero__scroll">
+    <span>Scroll</span>
+    <div class="hero__scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee__track">
+    <span>Premium Craftsmanship</span>
+    <span>·</span>
+    <span>Limited Editions</span>
+    <span>·</span>
+    <span>Free Shipping ₹5000+</span>
+    <span>·</span>
+    <span>Luxury Footwear</span>
+    <span>·</span>
+    <span>Premium Craftsmanship</span>
+    <span>·</span>
+    <span>Limited Editions</span>
+    <span>·</span>
+    <span>Free Shipping ₹5000+</span>
+    <span>·</span>
+    <span>Luxury Footwear</span>
+    <span>·</span>
+  </div>
+</div>
+
+<!-- FEATURED -->
+<section class="featured">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Curated Selection</p>
+      <h2 class="section-title">Featured Pieces</h2>
+    </div>
+    <div class="product-grid">
+      {% for product in featured %}
+      <a href="{{ url_for('product_detail', pid=product.id) }}" class="product-card reveal">
+        <div class="product-card__img-wrap">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-card__img" loading="lazy"/>
+          {% if product.tag %}
+          <span class="product-card__tag">{{ product.tag }}</span>
+          {% endif %}
+          <div class="product-card__hover-cta">Quick View</div>
+        </div>
+        <div class="product-card__info">
+          <p class="product-card__cat">{{ product.category }}</p>
+          <h3 class="product-card__name">{{ product.name }}</h3>
+          <p class="product-card__price">₹{{ "{:,.0f}".format(product.price) }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="section-cta">
+      <a href="{{ url_for('products') }}" class="btn btn--black">View All Shoes</a>
+    </div>
+  </div>
+</section>
+
+<!-- STORY SPLIT -->
+<section class="story">
+  <div class="story__img-col">
+    <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=800&q=80" alt="Craftsmanship"/>
+  </div>
+  <div class="story__text-col">
+    <p class="section-label">Our Philosophy</p>
+    <h2 class="story__title">Built for the<br/><em>Discerning Few</em></h2>
+    <p class="story__body">Every SOLEA shoe begins as an obsession with a single question — what would happen if we removed everything unnecessary? What remained is what you wear.</p>
+    <p class="story__body">We source materials from the world's finest tanneries and work with artisans who have spent decades perfecting their craft. The result is footwear that exists at the intersection of engineering and art.</p>
+    <a href="{{ url_for('products') }}" class="btn btn--black">Discover the Collection</a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Shop By</p>
+      <h2 class="section-title">Category</h2>
+    </div>
+    <div class="cat-grid">
+      <a href="{{ url_for('products') }}?category=Running" class="cat-card">
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80" alt="Running"/>
+        <div class="cat-card__overlay">
+          <h3>Running</h3>
+          <span>Explore →</span>
+        </div>
+      </a>
+      <a href="{{ url_for('products') }}?category=Lifestyle" class="cat-card">
+        <img src="https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=600&q=80" alt="Lifestyle"/>
+        <div class="cat-card__overlay">
+          <h3>Lifestyle</h3>
+          <span>Explore →</span>
+        </div>
+      </a>
+      <a href="{{ url_for('products') }}?category=Training" class="cat-card">
+        <img src="https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=600&q=80" alt="Training"/>
+        <div class="cat-card__overlay">
+          <h3>Training</h3>
+          <span>Explore →</span>
+        </div>
+      </a>
+      <a href="{{ url_for('products') }}?category=Outdoor" class="cat-card">
+        <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600&q=80" alt="Outdoor"/>
+        <div class="cat-card__overlay">
+          <h3>Outdoor</h3>
+          <span>Explore →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PROMISE STRIP -->
+<section class="promise">
+  <div class="promise__item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <p>Free shipping over ₹5,000</p>
+  </div>
+  <div class="promise__item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="2"/></svg>
+    <p>Secure payment</p>
+  </div>
+  <div class="promise__item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <p>Ships across India</p>
+  </div>
+  <div class="promise__item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 15l5-5 4 4 5-7 4 4"/></svg>
+    <p>30-day returns</p>
+  </div>
+</section>
+
+{% endblock %}

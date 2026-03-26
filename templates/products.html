@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Collection — SOLEA{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero--sm">
+  <div class="container">
+    <p class="section-label">SOLEA</p>
+    <h1 class="page-hero__title">
+      {% if selected_category %}{{ selected_category }}
+      {% elif search %}Results for "{{ search }}"
+      {% else %}The Collection{% endif %}
+    </h1>
+  </div>
+</section>
+
+<section class="collection-page">
+  <div class="container">
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filters__cats">
+        <a href="{{ url_for('products') }}" class="filter-tag {% if not selected_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('products') }}?category={{ cat }}" class="filter-tag {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+      </div>
+      <form class="filters__search" action="{{ url_for('products') }}" method="get">
+        <input type="text" name="search" placeholder="Search shoes…" value="{{ search }}" class="filter-input"/>
+        <button type="submit" class="btn btn--black btn--sm">Search</button>
+      </form>
+    </div>
+
+    <!-- Count -->
+    <p class="collection-count">{{ products|length }} piece{% if products|length != 1 %}s{% endif %}</p>
+
+    <!-- Grid -->
+    {% if products %}
+    <div class="product-grid product-grid--4col">
+      {% for product in products %}
+      <a href="{{ url_for('product_detail', pid=product.id) }}" class="product-card reveal">
+        <div class="product-card__img-wrap">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-card__img" loading="lazy"/>
+          {% if product.tag %}
+          <span class="product-card__tag">{{ product.tag }}</span>
+          {% endif %}
+          <div class="product-card__hover-cta">View Details</div>
+        </div>
+        <div class="product-card__info">
+          <p class="product-card__cat">{{ product.category }}</p>
+          <h3 class="product-card__name">{{ product.name }}</h3>
+          <p class="product-card__price">₹{{ "{:,.0f}".format(product.price) }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No shoes found. <a href="{{ url_for('products') }}">View all</a></p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

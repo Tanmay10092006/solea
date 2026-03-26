@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Cart — SOLEA{% endblock %}
+{% block content %}
+
+<section class="cart-page">
+  <div class="container">
+    <div class="page-title-row">
+      <p class="section-label">Your Selection</p>
+      <h1 class="page-title">Shopping Cart</h1>
+    </div>
+
+    {% if items %}
+    <div class="cart-layout">
+      <!-- Items -->
+      <div class="cart-items" id="cart-items">
+        {% for item in items %}
+        <div class="cart-item" id="item-{{ item.key }}">
+          <div class="cart-item__img">
+            <img src="{{ item.image }}" alt="{{ item.name }}"/>
+          </div>
+          <div class="cart-item__info">
+            <h3 class="cart-item__name">{{ item.name }}</h3>
+            <p class="cart-item__meta">Size UK {{ item.size }}</p>
+            <p class="cart-item__price" id="price-{{ item.key }}">₹{{ "{:,.0f}".format(item.price * item.quantity) }}</p>
+          </div>
+          <div class="cart-item__actions">
+            <div class="qty-control">
+              <button onclick="updateQty('{{ item.key }}', {{ item.quantity - 1 }})">−</button>
+              <span id="qty-{{ item.key }}">{{ item.quantity }}</span>
+              <button onclick="updateQty('{{ item.key }}', {{ item.quantity + 1 }})">+</button>
+            </div>
+            <button class="cart-item__remove" onclick="removeItem('{{ item.key }}')">Remove</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h2 class="cart-summary__title">Order Summary</h2>
+        <div class="cart-summary__row">
+          <span>Subtotal</span>
+          <span id="summary-subtotal">₹{{ "{:,.0f}".format(total) }}</span>
+        </div>
+        <div class="cart-summary__row">
+          <span>Shipping</span>
+          <span id="shipping-label">{% if total >= 5000 %}Free{% else %}₹299{% endif %}</span>
+        </div>
+        <div class="cart-summary__divider"></div>
+        <div class="cart-summary__row cart-summary__row--total">
+          <span>Total</span>
+          <span id="summary-total">₹{{ "{:,.0f}".format(total + (0 if total >= 5000 else 299)) }}</span>
+        </div>
+        <a href="{{ url_for('checkout') }}" class="btn btn--black btn--full">Proceed to Checkout</a>
+        <a href="{{ url_for('products') }}" class="cart-continue">← Continue Shopping</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+      <div class="empty-cart__icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      </div>
+      <h2>Your cart is empty</h2>
+      <p>Discover our collection and find your next pair.</p>
+      <a href="{{ url_for('products') }}" class="btn btn--black">Explore Collection</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function updateQty(key, qty) {
+  if (qty < 0) return;
+  const fd = new FormData();
+  fd.append('key', key);
+  fd.append('quantity', qty);
+  fetch('/cart/update', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('cart-count').textContent = data.count;
+        if (qty <= 0) {
+          const el = document.getElementById('item-' + key);
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(-20px)';
+          setTimeout(() => el.remove(), 300);
+        } else {
+          document.getElementById('qty-' + key).textContent = qty;
+          document.getElementById('price-' + key).textContent = '₹' + Number(data.item_total).toLocaleString('en-IN', {maximumFractionDigits:0});
+        }
+        updateSummary(data.total);
+      }
+    });
+}
+
+function removeItem(key) {
+  const fd = new FormData();
+  fd.append('key', key);
+  fetch('/cart/remove', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('cart-count').textContent = data.count;
+        const el = document.getElementById('item-' + key);
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(-20px)';
+        setTimeout(() => { el.remove(); updateSummary(data.total); }, 300);
+      }
+    });
+}
+
+function updateSummary(total) {
+  const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits:0});
+  const shipping = total >= 5000 ? 0 : 299;
+  document.getElementById('summary-subtotal').textContent = fmt(total);
+  document.getElementById('shipping-label').textContent = shipping === 0 ? 'Free' : fmt(shipping);
+  document.getElementById('summary-total').textContent = fmt(total + shipping);
+}
+</script>
+{% endblock %}

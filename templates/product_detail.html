@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — SOLEA{% endblock %}
+{% block content %}
+
+<section class="detail-page">
+  <div class="detail-page__inner">
+    <!-- Image -->
+    <div class="detail-img-col">
+      <div class="detail-img-wrap">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="detail-img" id="main-img"/>
+      </div>
+      <div class="detail-thumbs">
+        <div class="detail-thumb active" onclick="changeImg('{{ product.image_url }}', this)">
+          <img src="{{ product.image_url }}" alt=""/>
+        </div>
+        <div class="detail-thumb" onclick="changeImg('https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=800&q=80', this)">
+          <img src="https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=800&q=80" alt=""/>
+        </div>
+        <div class="detail-thumb" onclick="changeImg('https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800&q=80', this)">
+          <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800&q=80" alt=""/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="detail-info-col">
+      <p class="detail-cat">{{ product.category }}</p>
+      <h1 class="detail-name">{{ product.name }}</h1>
+      <p class="detail-price">₹{{ "{:,.0f}".format(product.price) }}</p>
+      <p class="detail-desc">{{ product.description }}</p>
+
+      <!-- Size -->
+      <div class="detail-sizes">
+        <div class="detail-sizes__header">
+          <p class="detail-label">Select Size (UK)</p>
+          <a href="#" class="detail-size-guide">Size Guide</a>
+        </div>
+        <div class="size-grid" id="size-grid">
+          {% for size in sizes %}
+          <button class="size-btn" data-size="{{ size.strip() }}" onclick="selectSize(this)">{{ size.strip() }}</button>
+          {% endfor %}
+        </div>
+        <p class="size-error" id="size-error" style="display:none;">Please select a size</p>
+      </div>
+
+      <!-- CTA -->
+      <div class="detail-ctas">
+        <button class="btn btn--black btn--full" id="add-cart-btn" onclick="addToCart({{ product.id }})">
+          Add to Cart
+        </button>
+        <div class="detail-meta">
+          <span>Free shipping over ₹5,000</span>
+          <span>·</span>
+          <span>30-day returns</span>
+          <span>·</span>
+          <span>{{ product.stock }} left</span>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="detail-accordion">
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">
+            Product Details
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="accordion-body">
+            <ul>
+              <li>Premium materials, hand-selected</li>
+              <li>Artisanal construction process</li>
+              <li>Carbon-fiber reinforced midsole</li>
+              <li>Moisture-wicking lining</li>
+            </ul>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">
+            Shipping & Returns
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="accordion-body">
+            <p>Free standard shipping on orders over ₹5,000. Delivery in 3–5 business days. Returns accepted within 30 days in unworn condition.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Related -->
+{% if related %}
+<section class="related">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">You May Also Like</p>
+      <h2 class="section-title">Related Pieces</h2>
+    </div>
+    <div class="product-grid">
+      {% for item in related %}
+      <a href="{{ url_for('product_detail', pid=item.id) }}" class="product-card reveal">
+        <div class="product-card__img-wrap">
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" class="product-card__img" loading="lazy"/>
+        </div>
+        <div class="product-card__info">
+          <p class="product-card__cat">{{ item.category }}</p>
+          <h3 class="product-card__name">{{ item.name }}</h3>
+          <p class="product-card__price">₹{{ "{:,.0f}".format(item.price) }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let selectedSize = null;
+
+function selectSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedSize = btn.dataset.size;
+  document.getElementById('size-error').style.display = 'none';
+}
+
+function addToCart(productId) {
+  if (!selectedSize) {
+    document.getElementById('size-error').style.display = 'block';
+    document.getElementById('size-grid').classList.add('shake');
+    setTimeout(() => document.getElementById('size-grid').classList.remove('shake'), 500);
+    return;
+  }
+  const btn = document.getElementById('add-cart-btn');
+  btn.textContent = 'Adding…';
+  btn.disabled = true;
+
+  const fd = new FormData();
+  fd.append('product_id', productId);
+  fd.append('size', selectedSize);
+  fd.append('quantity', 1);
+
+  fetch('/cart/add', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById('cart-count').textContent = data.count;
+        showToast('Added to cart ✓');
+        btn.textContent = 'Added to Cart ✓';
+        setTimeout(() => { btn.textContent = 'Add to Cart'; btn.disabled = false; }, 2000);
+      }
+    });
+}
+
+function changeImg(url, el) {
+  document.getElementById('main-img').src = url;
+  document.querySelectorAll('.detail-thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function toggleAccordion(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.accordion-btn').forEach(b => b.classList.remove('active'));
+  if (!isOpen) { body.classList.add('open'); btn.classList.add('active'); }
+}
+</script>
+{% endblock %}

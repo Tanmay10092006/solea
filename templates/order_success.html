@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — SOLEA{% endblock %}
+{% block content %}
+<section class="success-page">
+  <div class="success-box">
+    <div class="success-icon">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <p class="section-label">Thank You</p>
+    <h1 class="success-title">Order Confirmed</h1>
+    <p class="success-sub">Order #{{ order.id }} · {{ order.created_at }}</p>
+    <p class="success-body">Your order is confirmed and will be delivered to <strong>{{ order.address }}</strong> in 3–5 business days.</p>
+    <div class="success-items">
+      {% for item in items %}
+      <div class="success-item">
+        <img src="{{ item.image }}" alt="{{ item.name }}"/>
+        <div>
+          <p>{{ item.name }}</p>
+          <p style="color:#888;font-size:0.85rem">Size {{ item.size }} · Qty {{ item.quantity }}</p>
+        </div>
+        <p>₹{{ "{:,.0f}".format(item.price * item.quantity) }}</p>
+      </div>
+      {% endfor %}
+      <div class="success-total">
+        <span>Total Paid</span>
+        <span>₹{{ "{:,.0f}".format(order.total) }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn--black">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

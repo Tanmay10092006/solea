@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Edit{% else %}Add{% endif %} Product — SOLEA{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="container" style="max-width:700px">
+    <div class="page-title-row">
+      <p class="section-label">Admin</p>
+      <h1 class="page-title">{% if product %}Edit Product{% else %}Add Product{% endif %}</h1>
+    </div>
+    <form method="POST" class="auth-form admin-product-form">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Product Name</label>
+          <input type="text" name="name" required value="{{ product.name if product else '' }}"/>
+        </div>
+        <div class="form-field">
+          <label>Price (₹)</label>
+          <input type="number" name="price" required value="{{ product.price if product else '' }}"/>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Description</label>
+        <textarea name="description" rows="4" required>{{ product.description if product else '' }}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Category</label>
+          <select name="category">
+            {% for cat in ['Running','Lifestyle','Training','Outdoor'] %}
+            <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Tag (optional)</label>
+          <input type="text" name="tag" placeholder="New, Limited, Bestseller" value="{{ product.tag if product else '' }}"/>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Image URL</label>
+        <input type="url" name="image_url" required value="{{ product.image_url if product else '' }}"/>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Sizes (comma separated)</label>
+          <input type="text" name="sizes" value="{{ product.sizes if product else '6,7,8,9,10,11,12' }}"/>
+        </div>
+        <div class="form-field">
+          <label>Stock</label>
+          <input type="number" name="stock" value="{{ product.stock if product else 50 }}"/>
+        </div>
+      </div>
+      <div class="form-field" style="flex-direction:row;align-items:center;gap:0.75rem">
+        <input type="checkbox" name="featured" id="featured" {% if product and product.featured %}checked{% endif %} style="width:auto"/>
+        <label for="featured" style="margin-bottom:0">Featured on Homepage</label>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1.5rem">
+        <button type="submit" class="btn btn--black">{% if product %}Save Changes{% else %}Add Product{% endif %}</button>
+        <a href="{{ url_for('admin') }}" class="btn btn--outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
